@@ -54,6 +54,8 @@ func WithMode(m mode) Option {
 // width and height are the size of the terminal so that you can use these to adjust
 // a preview content. Note that width and height are calculated as a rune-based length.
 //
+// Tabs advance to the next eight-column stop from the start of each preview line.
+//
 // If there is no selected item, previewFunc passes -1 to previewFunc.
 //
 // If f is nil, the preview feature is disabled.

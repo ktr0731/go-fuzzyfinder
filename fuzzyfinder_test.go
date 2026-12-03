@@ -446,6 +446,37 @@ func TestFind_WithPreviewWindow(t *testing.T) {
 	}
 }
 
+func TestFind_WithPreviewTabs(t *testing.T) {
+	t.Parallel()
+
+	render := func(preview string) string {
+		f, term := fuzzyfinder.NewWithMockedTerminal()
+		term.SetEventsV2(tcell.NewEventKey(tcell.KeyEnter, 0, tcell.ModNone))
+		_, err := f.Find(tracks, func(i int) string {
+			return tracks[i].Name
+		}, fuzzyfinder.WithPreviewWindow(func(i, w, h int) string {
+			return preview
+		}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return term.GetResult()
+	}
+
+	longLine := strings.Repeat("x", 24)
+	withTabs := "Album\t: album1\n" +
+		"\x1b[42m界\t:\x1b[0mText\n" +
+		"A\t\tB\n\tIndented\n" +
+		longLine + "\tEND\nNext line"
+	withSpaces := "Album   : album1\n" +
+		"\x1b[42m界      :\x1b[0mText\n" +
+		"A               B\n        Indented\n" +
+		longLine + "        END\nNext line"
+	if diff := cmp.Diff(render(withSpaces), render(withTabs)); diff != "" {
+		t.Errorf("preview should expand tabs to eight-column stops (-want +got):\n%s", diff)
+	}
+}
+
 func TestFind_withContext(t *testing.T) {
 	t.Parallel()
 
