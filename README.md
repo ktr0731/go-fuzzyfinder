@@ -58,6 +58,9 @@ func main() {
 
 The execution result prints selected item's indexes.
 
+Pass `fuzzyfinder.WithPromptAtTop()` to `Find` or `FindMulti` to put the input
+prompt on the first row while keeping result order and navigation unchanged.
+
 ### Preselecting items
 
 You can preselect items using the `WithPreselected` option. It works in both `Find` and `FindMulti`.

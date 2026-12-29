@@ -758,3 +758,25 @@ type input struct {
 	ch  rune
 	mod tcell.ModMask
 }
+
+func TestFindWithPromptAtTop(t *testing.T) {
+	f, term := fuzzyfinder.NewWithMockedTerminal()
+	term.SetSize(40, 5)
+	term.SetEventsV2(key(input{tcell.KeyEsc, rune(tcell.KeyEsc), tcell.ModNone}))
+	items := []string{"first", "second", "third", "fourth"}
+	_, err := f.Find(items, func(i int) string { return items[i] },
+		fuzzyfinder.WithPromptAtTop(), fuzzyfinder.WithPromptString("Find: "),
+		fuzzyfinder.WithHeader("Choose"))
+	if !errors.Is(err, fuzzyfinder.ErrAbort) {
+		t.Fatalf("Find returned %v", err)
+	}
+	lines := strings.Split(term.GetResult(), "\n")
+	for i, want := range []string{"Find: ", "second", "first", "4/4", "Choose"} {
+		if !strings.Contains(lines[i], want) {
+			t.Errorf("row %d: got %q, want %q", i, lines[i], want)
+		}
+	}
+	if _, y, _ := term.GetCursor(); y != 0 {
+		t.Errorf("cursor row = %d, want 0", y)
+	}
+}

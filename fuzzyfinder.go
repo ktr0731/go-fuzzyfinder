@@ -201,6 +201,10 @@ func (f *finder) _draw() {
 	maxHeight := height
 
 	// prompt line
+	promptY := height - 1
+	if f.opt.promptAtTop {
+		promptY = 0
+	}
 	var promptLinePad int
 
 	for _, r := range f.opt.promptString {
@@ -208,7 +212,7 @@ func (f *finder) _draw() {
 			Foreground(tcell.ColorBlue).
 			Background(tcell.ColorDefault)
 
-		f.term.SetContent(promptLinePad, maxHeight-1, r, nil, style)
+		f.term.SetContent(promptLinePad, promptY, r, nil, style)
 		promptLinePad++
 	}
 	var r rune
@@ -220,12 +224,14 @@ func (f *finder) _draw() {
 			Bold(true)
 
 		// Add a space between '>' and runes.
-		f.term.SetContent(promptLinePad+w, maxHeight-1, r, nil, style)
+		f.term.SetContent(promptLinePad+w, promptY, r, nil, style)
 		w += runewidth.RuneWidth(r)
 	}
-	f.term.ShowCursor(promptLinePad+f.state.cursorX, maxHeight-1)
+	f.term.ShowCursor(promptLinePad+f.state.cursorX, promptY)
 
-	maxHeight--
+	if !f.opt.promptAtTop {
+		maxHeight--
+	}
 
 	// Header line
 	if len(f.opt.header) > 0 {
@@ -252,6 +258,9 @@ func (f *finder) _draw() {
 
 	// Item lines
 	itemAreaHeight := maxHeight - 1
+	if f.opt.promptAtTop {
+		itemAreaHeight--
+	}
 	matched := f.state.matched
 	offset := f.state.cursorY
 	y := f.state.y

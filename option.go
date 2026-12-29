@@ -12,6 +12,7 @@ type opt struct {
 	hotReload     bool
 	hotReloadLock sync.Locker
 	promptString  string
+	promptAtTop   bool
 	header        string
 	beginAtTop    bool
 	context       context.Context
@@ -103,6 +104,14 @@ func WithCursorPosition(position cursorPosition) Option {
 		case CursorPositionBottom:
 			o.beginAtTop = false
 		}
+	}
+}
+
+// WithPromptAtTop moves the prompt to the first row. Result order and
+// navigation stay the same as with the default bottom prompt.
+func WithPromptAtTop() Option {
+	return func(o *opt) {
+		o.promptAtTop = true
 	}
 }
 
